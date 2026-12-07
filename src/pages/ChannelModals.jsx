@@ -2,6 +2,7 @@ import { Alert, Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '../notifications.js'
 import { request } from '../api.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
 import { useChatUiStore } from '../chatUiStore.js'
@@ -42,6 +43,10 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
       }
       queryClient.setQueryData(['channels', token], (current) => upsertChannel(current, result))
       if (mode === 'add') setActiveChannelId(result.id)
+      notifications.show({
+        color: 'green',
+        message: t(mode === 'add' ? 'notifications.channelCreated' : 'notifications.channelRenamed'),
+      })
       onClose()
     },
   })
@@ -92,6 +97,7 @@ export function DeleteChannelModal({ channel, channels, token, onClose }) {
       if (useChatUiStore.getState().activeChannelId === channel.id) {
         setActiveChannelId(getDefaultChannel(channels)?.id ?? null)
       }
+      notifications.show({ color: 'green', message: t('notifications.channelDeleted') })
       onClose()
     },
   })

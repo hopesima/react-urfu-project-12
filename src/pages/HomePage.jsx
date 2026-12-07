@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ActionIcon, Alert, Button, Container, Grid, Group, Loader, Menu, Paper, ScrollArea, Stack, Text,
   TextInput, Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '../notifications.js'
 import { request } from '../api.js'
 import { getAuthUsername, useAuthToken } from '../auth.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
@@ -23,6 +24,7 @@ function HomePage({ socket }) {
   const setOpenModal = useChatUiStore((state) => state.setOpenModal)
   const [message, setMessage] = useState('')
   const [connected, setConnected] = useState(socket.connected)
+  const loadErrorNotified = useRef(false)
   const queryClient = useQueryClient()
   const messagesKey = ['messages', token]
 
@@ -85,6 +87,15 @@ function HomePage({ socket }) {
     queryFn: () => request('/messages', token),
     enabled: Boolean(token),
   })
+
+  useEffect(() => {
+    const failed = channelsQuery.isError || messagesQuery.isError
+    if (failed && !loadErrorNotified.current && navigator.onLine) {
+      notifications.show({ color: 'red', message: t('notifications.loadError') })
+      loadErrorNotified.current = true
+    }
+    if (!failed) loadErrorNotified.current = false
+  }, [channelsQuery.isError, messagesQuery.isError, t])
 
   const channels = channelsQuery.data ?? emptyChannels
   const defaultChannel = getDefaultChannel(channels)
