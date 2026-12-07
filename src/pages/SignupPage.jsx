@@ -3,7 +3,7 @@ import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput,
 import { hasLength, useForm } from '@mantine/form'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
+import { useAuthStore, useAuthToken } from '../auth.js'
 import { reportError } from '../monitoring.js'
 
 function SignupPage() {
@@ -12,6 +12,7 @@ function SignupPage() {
   const passwordLength = hasLength({ min: 6 }, t('auth.signup.passwordLength'))
   const navigate = useNavigate()
   const token = useAuthToken()
+  const saveAuth = useAuthStore((state) => state.saveAuth)
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const form = useForm({
@@ -50,8 +51,7 @@ function SignupPage() {
       const data = await response.json()
       if (!data.token) throw new Error(t('auth.missingToken'))
 
-      saveAuthUsername(data.username)
-      saveAuthToken(data.token)
+      saveAuth(data)
       navigate('/', { replace: true })
     } catch (requestError) {
       reportError(requestError)
@@ -78,6 +78,7 @@ function SignupPage() {
             />
             <PasswordInput
               label={t('auth.password')}
+              placeholder={t('auth.signup.passwordPlaceholder')}
               name="password"
               autoComplete="new-password"
               required

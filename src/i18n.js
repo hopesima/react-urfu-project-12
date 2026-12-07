@@ -1,7 +1,7 @@
-import i18next from 'i18next'
+import { createInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-i18next.use(initReactI18next).init({
+const options = {
   lng: 'ru',
   fallbackLng: 'ru',
   supportedLngs: ['ru'],
@@ -26,6 +26,7 @@ i18next.use(initReactI18next).init({
           logout: 'Выйти',
           login: {
             title: 'Вход',
+            username: 'Ваш ник',
             submit: 'Войти',
             invalidCredentials: 'Неверные имя пользователя или пароль',
             error: 'Не удалось выполнить вход. Попробуйте позже',
@@ -35,11 +36,12 @@ i18next.use(initReactI18next).init({
           signup: {
             title: 'Регистрация',
             submit: 'Зарегистрироваться',
-            confirmPassword: 'Подтверждение пароля',
+            confirmPassword: 'Подтвердите пароль',
             confirmRequired: 'Подтвердите пароль',
-            passwordsMismatch: 'Пароли не совпадают',
+            passwordsMismatch: 'Пароли должны совпадать',
             usernameLength: 'Имя пользователя должно содержать от 3 до 20 символов',
             passwordLength: 'Пароль должен содержать не менее 6 символов',
+            passwordPlaceholder: 'Не менее 6 символов',
             usernameTaken: 'Пользователь с таким именем уже существует',
             error: 'Не удалось зарегистрироваться. Попробуйте позже',
             hasAccount: 'Уже есть аккаунт?',
@@ -51,8 +53,8 @@ i18next.use(initReactI18next).init({
           channels: 'Каналы',
           messages: 'Сообщения',
           connectionLost: 'Соединение с чатом прервано. Новые сообщения появятся после восстановления связи.',
-          loadError: 'Не удалось загрузить чат.',
-          manageChannel: 'Управление каналом {{name}}',
+          loadError: 'Ошибка соединения',
+          manageChannel: 'Управление каналом',
           manageChannelTitle: 'Управление каналом',
           noMessages: 'Пока нет сообщений',
           sendError: 'Не удалось отправить сообщение',
@@ -63,9 +65,9 @@ i18next.use(initReactI18next).init({
         },
         channels: {
           addTitle: 'Добавить канал',
-          renameTitle: 'Переименовать канал',
+          renameTitle: 'Переименовать',
           deleteTitle: 'Удалить канал',
-          name: 'Название канала',
+          name: 'Имя канала',
           namePlaceholder: 'От 3 до 20 символов',
           nameLength: 'Название должно содержать от 3 до 20 символов',
           nameTaken: 'Канал с таким названием уже существует',
@@ -80,12 +82,12 @@ i18next.use(initReactI18next).init({
           home: 'На главную',
         },
         notifications: {
-          offline: 'Нет подключения к сети. Проверьте соединение.',
+          offline: 'Ошибка соединения',
           online: 'Подключение к сети восстановлено.',
-          loadError: 'Не удалось загрузить данные чата. Попробуйте ещё раз.',
-          channelCreated: 'Канал создан.',
-          channelRenamed: 'Канал переименован.',
-          channelDeleted: 'Канал удалён.',
+          loadError: 'Ошибка соединения',
+          channelCreated: 'Канал создан',
+          channelRenamed: 'Канал переименован',
+          channelDeleted: 'Канал удалён',
         },
         errors: {
           unexpected: 'Произошла непредвиденная ошибка.',
@@ -94,6 +96,10 @@ i18next.use(initReactI18next).init({
       },
     },
   },
-})
+}
 
-export default i18next
+export const createI18n = () => {
+  const i18n = createInstance()
+  i18n.use(initReactI18next).init(structuredClone(options))
+  return i18n
+}

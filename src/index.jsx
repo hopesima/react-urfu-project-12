@@ -1,10 +1,7 @@
 import { createRoot } from 'react-dom/client'
-import { io } from 'socket.io-client'
 import '@mantine/core/styles.css'
-import init from './init.jsx'
+import init from './init.js'
 
-const socket = io()
-
-init(socket).then((app) => {
+init().then((app) => {
   createRoot(document.getElementById('root')).render(app)
 })

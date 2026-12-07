@@ -1,8 +1,9 @@
 import { Box, Notification, Stack } from '@mantine/core'
-import useNotificationStore, { notifications } from './notifications.js'
+import { useNotificationItems, useNotifications } from './notifications.js'
 
 function Notifications() {
-  const items = useNotificationStore((state) => state.items)
+  const items = useNotificationItems()
+  const notifications = useNotifications()
 
   if (items.length === 0) return null
 

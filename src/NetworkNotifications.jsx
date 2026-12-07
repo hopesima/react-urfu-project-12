@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { notifications } from './notifications.js'
+import { useNotifications } from './notifications.js'
 
 function NetworkNotifications() {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const offlineNotified = useRef(false)
 
   useEffect(() => {
@@ -32,7 +33,7 @@ function NetworkNotifications() {
       window.removeEventListener('offline', handleOffline)
       window.removeEventListener('online', handleOnline)
     }
-  }, [t])
+  }, [t, notifications])
 
   return null
 }

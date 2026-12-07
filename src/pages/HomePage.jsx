@@ -5,11 +5,11 @@ import {
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '../notifications.js'
+import { useNotifications } from '../notifications.js'
 import { request } from '../api.js'
-import { getAuthUsername, useAuthToken } from '../auth.js'
+import { useAuthStore, useAuthToken } from '../auth.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
-import { useChatUiStore } from '../chatUiStore.js'
+import { useChatUiStore, useChatUiStoreApi } from '../chatUiStore.js'
 import { appendMessage } from '../messages.js'
 import { cleanText } from '../profanity.js'
 import { ChannelNameModal, DeleteChannelModal } from './ChannelModals.jsx'
@@ -18,7 +18,10 @@ const emptyChannels = []
 
 function HomePage({ socket }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const token = useAuthToken()
+  const username = useAuthStore((state) => state.username)
+  const chatUiStore = useChatUiStoreApi()
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const openModal = useChatUiStore((state) => state.openModal)
@@ -49,7 +52,7 @@ function HomePage({ socket }) {
       const defaultId = getDefaultChannel(current)?.id ?? null
       queryClient.setQueryData(channelKey, (items) => (items ? removeChannel(items, id) : items))
       queryClient.setQueryData(messageKey, (items) => (items ? removeChannelMessages(items, id) : items))
-      if (useChatUiStore.getState().activeChannelId === id) setActiveChannelId(defaultId)
+      if (chatUiStore.getState().activeChannelId === id) setActiveChannelId(defaultId)
       queryClient.invalidateQueries({ queryKey: channelKey })
       queryClient.invalidateQueries({ queryKey: messageKey })
     }
@@ -76,7 +79,7 @@ function HomePage({ socket }) {
       socket.off('connect', handleConnect)
       socket.off('disconnect', handleDisconnect)
     }
-  }, [socket, token, queryClient, setActiveChannelId])
+  }, [socket, token, queryClient, setActiveChannelId, chatUiStore])
 
   const channelsQuery = useQuery({
     queryKey: ['channels', token],
@@ -96,7 +99,7 @@ function HomePage({ socket }) {
       loadErrorNotified.current = true
     }
     if (!failed) loadErrorNotified.current = false
-  }, [channelsQuery.isError, messagesQuery.isError, t])
+  }, [channelsQuery.isError, messagesQuery.isError, t, notifications])
 
   const channels = channelsQuery.data ?? emptyChannels
   const defaultChannel = getDefaultChannel(channels)
@@ -113,7 +116,7 @@ function HomePage({ socket }) {
   const sendMessage = useMutation({
     mutationFn: (body) => request('/messages', token, {
       method: 'POST',
-      body: JSON.stringify({ body, channelId: activeChannel.id, username: getAuthUsername() || t('chat.you') }),
+      body: JSON.stringify({ body, channelId: activeChannel.id, username: username || t('chat.you') }),
     }),
     onSuccess: (savedMessage) => {
       queryClient.setQueryData(messagesKey, (current) => appendMessage(current, savedMessage))
@@ -149,7 +152,7 @@ function HomePage({ socket }) {
           <Paper withBorder p="md" h="100%" style={{ minWidth: 0 }}>
             <Group justify="space-between" mb="md" wrap="nowrap">
               <Title order={2} size="h4">{t('chat.channels')}</Title>
-              <ActionIcon aria-label={t('channels.addTitle')} title={t('channels.addTitle')} disabled={!channelsQuery.isSuccess} onClick={() => setOpenModal({ type: 'add' })}>
+              <ActionIcon title={t('channels.addTitle')} disabled={!channelsQuery.isSuccess} onClick={() => setOpenModal({ type: 'add' })}>
                 +
               </ActionIcon>
             </Group>
@@ -172,7 +175,7 @@ function HomePage({ socket }) {
                     {channel.removable && (
                       <Menu position="bottom-end" withinPortal>
                         <Menu.Target>
-                          <ActionIcon variant="subtle" aria-label={t('chat.manageChannel', { name: cleanText(channel.name) })} title={t('chat.manageChannelTitle')}>
+                          <ActionIcon variant="subtle" aria-label={t('chat.manageChannel')} title={t('chat.manageChannelTitle')}>
                             ⋮
                           </ActionIcon>
                         </Menu.Target>

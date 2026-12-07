@@ -3,13 +3,14 @@ import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput,
 import { useForm } from '@mantine/form'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
+import { useAuthStore, useAuthToken } from '../auth.js'
 import { reportError } from '../monitoring.js'
 
 function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const token = useAuthToken()
+  const saveAuth = useAuthStore((state) => state.saveAuth)
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const form = useForm({
@@ -44,8 +45,7 @@ function LoginPage() {
       const data = await response.json()
       if (!data.token) throw new Error(t('auth.missingToken'))
 
-      saveAuthUsername(data.username)
-      saveAuthToken(data.token)
+      saveAuth(data)
       navigate('/', { replace: true })
     } catch (requestError) {
       reportError(requestError)
@@ -64,7 +64,7 @@ function LoginPage() {
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack mt="lg">
             <TextInput
-              label={t('auth.username')}
+              label={t('auth.login.username')}
               name="username"
               autoComplete="username"
               required

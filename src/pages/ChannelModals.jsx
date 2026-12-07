@@ -2,14 +2,15 @@ import { Alert, Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '../notifications.js'
+import { useNotifications } from '../notifications.js'
 import { request } from '../api.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
-import { useChatUiStore } from '../chatUiStore.js'
+import { useChatUiStore, useChatUiStoreApi } from '../chatUiStore.js'
 import { cleanText } from '../profanity.js'
 
 export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const validateLength = hasLength({ min: 3, max: 20 }, t('channels.nameLength'))
   const queryClient = useQueryClient()
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
@@ -88,6 +89,8 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
 
 export function DeleteChannelModal({ channel, channels, token, onClose }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
+  const chatUiStore = useChatUiStoreApi()
   const queryClient = useQueryClient()
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const mutation = useMutation({
@@ -95,7 +98,7 @@ export function DeleteChannelModal({ channel, channels, token, onClose }) {
     onSuccess: () => {
       queryClient.setQueryData(['channels', token], (current) => removeChannel(current, channel.id))
       queryClient.setQueryData(['messages', token], (current) => removeChannelMessages(current, channel.id))
-      if (useChatUiStore.getState().activeChannelId === channel.id) {
+      if (chatUiStore.getState().activeChannelId === channel.id) {
         setActiveChannelId(getDefaultChannel(channels)?.id ?? null)
       }
       notifications.show({ color: 'green', message: t('notifications.channelDeleted') })
