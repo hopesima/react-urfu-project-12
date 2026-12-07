@@ -7,15 +7,42 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from '../api.js'
 import { getAuthUsername, useAuthToken } from '../auth.js'
 import { useChatUiStore } from '../chatUiStore.js'
+import { appendMessage } from '../messages.js'
 
 const emptyChannels = []
 
-function HomePage() {
+function HomePage({ socket }) {
   const token = useAuthToken()
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const [message, setMessage] = useState('')
+  const [connected, setConnected] = useState(socket.connected)
   const queryClient = useQueryClient()
+  const messagesKey = ['messages', token]
+
+  useEffect(() => {
+    const handleNewMessage = (newMessage) => {
+      queryClient.setQueryData(['messages', token], (current) => appendMessage(current, newMessage))
+      queryClient.invalidateQueries({ queryKey: ['messages', token] })
+    }
+    const handleConnect = () => {
+      setConnected(true)
+      queryClient.invalidateQueries({ queryKey: ['messages', token] })
+      queryClient.invalidateQueries({ queryKey: ['channels', token] })
+    }
+    const handleDisconnect = () => setConnected(false)
+
+    socket.on('newMessage', handleNewMessage)
+    socket.on('connect', handleConnect)
+    socket.on('disconnect', handleDisconnect)
+    if (socket.connected) handleConnect()
+
+    return () => {
+      socket.off('newMessage', handleNewMessage)
+      socket.off('connect', handleConnect)
+      socket.off('disconnect', handleDisconnect)
+    }
+  }, [socket, token, queryClient])
 
   const channelsQuery = useQuery({
     queryKey: ['channels', token],
@@ -23,20 +50,21 @@ function HomePage() {
     enabled: Boolean(token),
   })
   const messagesQuery = useQuery({
-    queryKey: ['messages', token],
+    queryKey: messagesKey,
     queryFn: () => request('/messages', token),
     enabled: Boolean(token),
   })
 
   const channels = channelsQuery.data ?? emptyChannels
+  const defaultChannel = channels.find(({ name }) => name.toLowerCase() === 'general') ?? channels[0]
 
   useEffect(() => {
-    if (channels.length > 0 && !channels.some(({ id }) => id === activeChannelId)) {
-      setActiveChannelId(channels[0].id)
+    if (defaultChannel && !channels.some(({ id }) => id === activeChannelId)) {
+      setActiveChannelId(defaultChannel.id)
     }
-  }, [channels, activeChannelId, setActiveChannelId])
+  }, [channels, defaultChannel, activeChannelId, setActiveChannelId])
 
-  const activeChannel = channels.find(({ id }) => id === activeChannelId) ?? channels[0]
+  const activeChannel = channels.find(({ id }) => id === activeChannelId) ?? defaultChannel
   const messages = (messagesQuery.data ?? []).filter(({ channelId }) => channelId === activeChannel?.id)
 
   const sendMessage = useMutation({
@@ -44,9 +72,9 @@ function HomePage() {
       method: 'POST',
       body: JSON.stringify({ body, channelId: activeChannel.id, username: getAuthUsername() }),
     }),
-    onSuccess: () => {
+    onSuccess: (savedMessage) => {
+      queryClient.setQueryData(messagesKey, (current) => appendMessage(current, savedMessage))
       setMessage('')
-      queryClient.invalidateQueries({ queryKey: ['messages', token] })
     },
   })
 
@@ -59,6 +87,11 @@ function HomePage() {
   return (
     <Container component="main" size="lg" py="xl">
       <Title order={1} mb="lg">Hexlet Chat</Title>
+      {!connected && (
+        <Alert color="yellow" mb="md" role="status">
+          Соединение с чатом прервано. Новые сообщения появятся после восстановления связи.
+        </Alert>
+      )}
       {(channelsQuery.isError || messagesQuery.isError) && (
         <Alert color="red" mb="md" role="alert">
           Не удалось загрузить чат.{' '}
@@ -98,7 +131,7 @@ function HomePage() {
                   {messages.map((item) => (
                     <Text key={item.id}><strong>{item.username}:</strong> {item.body}</Text>
                   ))}
-                  {activeChannel && messages.length === 0 && <Text c="dimmed">Пока нет сообщений</Text>}
+                  {activeChannel && messages.length === 0 && !messagesQuery.isError && <Text c="dimmed">Пока нет сообщений</Text>}
                 </Stack>
               )}
             </ScrollArea>
@@ -111,7 +144,7 @@ function HomePage() {
                   value={message}
                   onChange={(event) => setMessage(event.currentTarget.value)}
                   style={{ flex: 1 }}
-                  disabled={!activeChannel}
+                  disabled={!activeChannel || sendMessage.isPending}
                 />
                 <Button type="submit" loading={sendMessage.isPending} disabled={!activeChannel || !message.trim()}>
                   Отправить
