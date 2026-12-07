@@ -1,7 +1,14 @@
-import { Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
+import { useState } from 'react'
+import { Alert, Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { Navigate, useNavigate } from 'react-router'
+import { saveAuthToken, useAuthToken } from '../auth.js'
 
 function LoginPage() {
+  const navigate = useNavigate()
+  const token = useAuthToken()
+  const [error, setError] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
   const form = useForm({
     initialValues: {
       username: '',
@@ -13,11 +20,43 @@ function LoginPage() {
     },
   })
 
+  const handleSubmit = async (values) => {
+    setError(null)
+    setSubmitting(true)
+
+    try {
+      const response = await fetch('/api/v1/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+
+      if (!response.ok) {
+        setError(response.status === 401
+          ? 'Неверные имя пользователя или пароль'
+          : 'Не удалось выполнить вход. Попробуйте позже')
+        return
+      }
+
+      const data = await response.json()
+      if (!data.token) throw new Error('В ответе сервера отсутствует токен')
+
+      saveAuthToken(data.token)
+      navigate('/', { replace: true })
+    } catch {
+      setError('Не удалось выполнить вход. Попробуйте позже')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (token) return <Navigate to="/" replace />
+
   return (
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl">
         <Title order={1} size="h2">Вход</Title>
-        <form onSubmit={form.onSubmit(() => undefined)}>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack mt="lg">
             <TextInput
               label="Имя пользователя"
@@ -33,7 +72,8 @@ function LoginPage() {
               required
               {...form.getInputProps('password')}
             />
-            <Button type="submit">Войти</Button>
+            {error && <Alert color="red" role="alert">{error}</Alert>}
+            <Button type="submit" loading={submitting}>Войти</Button>
           </Stack>
         </form>
       </Paper>
