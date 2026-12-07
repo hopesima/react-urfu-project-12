@@ -19,6 +19,12 @@ export const saveAuthToken = (token) => {
   notify()
 }
 
+export const getAuthUsername = () => localStorage.getItem('username') || 'Вы'
+
+export const saveAuthUsername = (username) => {
+  localStorage.setItem('username', username)
+}
+
 window.addEventListener('storage', (event) => {
   if (event.key === tokenKey || event.key === null) notify()
 })

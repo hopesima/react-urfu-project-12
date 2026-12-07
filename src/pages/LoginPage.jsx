@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Alert, Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { Navigate, useNavigate } from 'react-router'
-import { saveAuthToken, useAuthToken } from '../auth.js'
+import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
 
 function LoginPage() {
   const navigate = useNavigate()
@@ -41,6 +41,7 @@ function LoginPage() {
       const data = await response.json()
       if (!data.token) throw new Error('В ответе сервера отсутствует токен')
 
+      saveAuthUsername(data.username)
       saveAuthToken(data.token)
       navigate('/', { replace: true })
     } catch {
