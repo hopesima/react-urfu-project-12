@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: hexlet-chat-hopesima
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
