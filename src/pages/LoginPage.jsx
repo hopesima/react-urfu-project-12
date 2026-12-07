@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Alert, Button, Container, Paper, PasswordInput, Stack, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
 
 function LoginPage() {
@@ -75,6 +75,7 @@ function LoginPage() {
             />
             {error && <Alert color="red" role="alert">{error}</Alert>}
             <Button type="submit" loading={submitting}>Войти</Button>
+            <Text ta="center">Нет аккаунта? <Text component={Link} to="/signup">Зарегистрироваться</Text></Text>
           </Stack>
         </form>
       </Paper>

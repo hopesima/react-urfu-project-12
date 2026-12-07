@@ -1,0 +1,33 @@
+import { Button, Container, Group, Paper, Text } from '@mantine/core'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router'
+import { clearAuth, useAuthToken } from './auth.js'
+import { useChatUiStore } from './chatUiStore.js'
+
+function Header() {
+  const token = useAuthToken()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  const handleLogout = () => {
+    queryClient.clear()
+    useChatUiStore.getState().reset()
+    clearAuth()
+    navigate('/login', { replace: true })
+  }
+
+  return (
+    <Paper component="header" withBorder radius={0} p="sm">
+      <Container size="lg">
+        <Group justify="space-between">
+          <Text component={Link} to="/" fw={700} size="lg" style={{ textDecoration: 'none' }}>
+            Hexlet Chat
+          </Text>
+          {token && <Button variant="subtle" onClick={handleLogout}>Выйти</Button>}
+        </Group>
+      </Container>
+    </Paper>
+  )
+}
+
+export default Header

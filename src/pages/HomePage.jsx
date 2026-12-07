@@ -115,7 +115,7 @@ function HomePage({ socket }) {
 
   return (
     <Container component="main" size="lg" py="xl">
-      <Title order={1} mb="lg">Hexlet Chat</Title>
+      <Title order={1} mb="lg">Чат</Title>
       {!connected && (
         <Alert color="yellow" mb="md" role="status">
           Соединение с чатом прервано. Новые сообщения появятся после восстановления связи.

@@ -25,6 +25,12 @@ export const saveAuthUsername = (username) => {
   localStorage.setItem('username', username)
 }
 
+export const clearAuth = () => {
+  localStorage.removeItem('username')
+  localStorage.removeItem(tokenKey)
+  notify()
+}
+
 window.addEventListener('storage', (event) => {
   if (event.key === tokenKey || event.key === null) notify()
 })

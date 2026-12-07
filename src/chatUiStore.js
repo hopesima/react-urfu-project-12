@@ -5,4 +5,5 @@ export const useChatUiStore = create((set) => ({
   setActiveChannelId: (activeChannelId) => set({ activeChannelId }),
   openModal: null,
   setOpenModal: (openModal) => set({ openModal }),
+  reset: () => set({ activeChannelId: null, openModal: null }),
 }))
