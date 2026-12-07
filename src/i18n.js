@@ -87,6 +87,10 @@ i18next.use(initReactI18next).init({
           channelRenamed: 'Канал переименован.',
           channelDeleted: 'Канал удалён.',
         },
+        errors: {
+          unexpected: 'Произошла непредвиденная ошибка.',
+          reload: 'Перезагрузить страницу',
+        },
       },
     },
   },

@@ -4,6 +4,7 @@ import { hasLength, useForm } from '@mantine/form'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
+import { reportError } from '../monitoring.js'
 
 function SignupPage() {
   const { t } = useTranslation()
@@ -52,7 +53,8 @@ function SignupPage() {
       saveAuthUsername(data.username)
       saveAuthToken(data.token)
       navigate('/', { replace: true })
-    } catch {
+    } catch (requestError) {
+      reportError(requestError)
       setError(t('auth.signup.error'))
     } finally {
       setSubmitting(false)
