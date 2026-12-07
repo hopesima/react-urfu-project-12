@@ -16,7 +16,7 @@
 
 ## Установка
 
-Требуется Node.js 22.12 или новее в пределах версии 22.
+Требуется Node.js 22.22 или новее в пределах версии 22.
 
 ```bash
 git clone https://github.com/hopesima/react-urfu-project-12.git
