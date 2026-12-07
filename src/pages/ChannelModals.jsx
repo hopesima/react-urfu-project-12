@@ -6,6 +6,7 @@ import { notifications } from '../notifications.js'
 import { request } from '../api.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
 import { useChatUiStore } from '../chatUiStore.js'
+import { cleanText } from '../profanity.js'
 
 export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
   const { t } = useTranslation()
@@ -13,13 +14,13 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
   const queryClient = useQueryClient()
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const form = useForm({
-    initialValues: { name: channel?.name ?? '' },
+    initialValues: { name: channel ? cleanText(channel.name) : '' },
     validate: {
       name: (value) => {
-        const name = value.trim()
+        const name = cleanText(value.trim())
         const lengthError = validateLength(name)
         if (lengthError) return lengthError
-        return channels.some((item) => item.id !== channel?.id && item.name.toLowerCase() === name.toLowerCase())
+        return channels.some((item) => item.id !== channel?.id && cleanText(item.name).toLowerCase() === name.toLowerCase())
           ? t('channels.nameTaken')
           : null
       },
@@ -29,7 +30,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
   const mutation = useMutation({
     mutationFn: async (name) => {
       const current = await request('/channels', token)
-      if (current.some((item) => item.id !== channel?.id && item.name.toLowerCase() === name.toLowerCase())) {
+      if (current.some((item) => item.id !== channel?.id && cleanText(item.name).toLowerCase() === name.toLowerCase())) {
         return { duplicate: true }
       }
       const path = mode === 'add' ? '/channels' : `/channels/${channel.id}`
@@ -51,7 +52,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
     },
   })
 
-  const handleSubmit = ({ name }) => mutation.mutate(name.trim())
+  const handleSubmit = ({ name }) => mutation.mutate(cleanText(name.trim()))
   const close = () => { if (!mutation.isPending) onClose() }
 
   return (
@@ -114,7 +115,7 @@ export function DeleteChannelModal({ channel, channels, token, onClose }) {
       closeButtonProps={{ disabled: mutation.isPending }}
     >
       <form onSubmit={(event) => { event.preventDefault(); if (!mutation.isPending) mutation.mutate() }}>
-        <Text>{t('channels.deleteConfirmation', { name: channel.name })}</Text>
+        <Text>{t('channels.deleteConfirmation', { name: cleanText(channel.name) })}</Text>
         {mutation.isError && <Alert color="red" mt="sm" role="alert">{t('channels.deleteError')}</Alert>}
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={close} disabled={mutation.isPending}>{t('common.cancel')}</Button>

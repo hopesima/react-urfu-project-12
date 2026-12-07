@@ -11,6 +11,7 @@ import { getAuthUsername, useAuthToken } from '../auth.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
 import { useChatUiStore } from '../chatUiStore.js'
 import { appendMessage } from '../messages.js'
+import { cleanText } from '../profanity.js'
 import { ChannelNameModal, DeleteChannelModal } from './ChannelModals.jsx'
 
 const emptyChannels = []
@@ -122,7 +123,7 @@ function HomePage({ socket }) {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    const body = message.trim()
+    const body = cleanText(message.trim())
     if (body && activeChannel && !sendMessage.isPending) sendMessage.mutate(body)
   }
 
@@ -161,17 +162,17 @@ function HomePage({ socket }) {
                       variant={activeChannel?.id === channel.id ? 'filled' : 'subtle'}
                       fullWidth
                       justify="flex-start"
-                      title={channel.name}
+                      title={cleanText(channel.name)}
                       style={{ minWidth: 0, flex: 1 }}
                       styles={{ label: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                       onClick={() => setActiveChannelId(channel.id)}
                     >
-                      # {channel.name}
+                      # {cleanText(channel.name)}
                     </Button>
                     {channel.removable && (
                       <Menu position="bottom-end" withinPortal>
                         <Menu.Target>
-                          <ActionIcon variant="subtle" aria-label={t('chat.manageChannel', { name: channel.name })} title={t('chat.manageChannelTitle')}>
+                          <ActionIcon variant="subtle" aria-label={t('chat.manageChannel', { name: cleanText(channel.name) })} title={t('chat.manageChannelTitle')}>
                             ⋮
                           </ActionIcon>
                         </Menu.Target>
@@ -190,12 +191,12 @@ function HomePage({ socket }) {
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 9 }}>
           <Paper withBorder p="md" style={{ minWidth: 0 }}>
-            <Title order={2} size="h4" mb="md">{activeChannel ? `# ${activeChannel.name}` : t('chat.messages')}</Title>
+            <Title order={2} size="h4" mb="md">{activeChannel ? `# ${cleanText(activeChannel.name)}` : t('chat.messages')}</Title>
             <ScrollArea h={440} mb="md">
               {messagesQuery.isPending ? <Loader size="sm" /> : (
                 <Stack gap="sm" pr="md">
                   {messages.map((item) => (
-                    <Text key={item.id} style={{ overflowWrap: 'anywhere' }}><strong>{item.username}:</strong> {item.body}</Text>
+                    <Text key={item.id} style={{ overflowWrap: 'anywhere' }}><strong>{item.username}:</strong> {cleanText(item.body)}</Text>
                   ))}
                   {activeChannel && messages.length === 0 && !messagesQuery.isError && <Text c="dimmed">{t('chat.noMessages')}</Text>}
                 </Stack>
