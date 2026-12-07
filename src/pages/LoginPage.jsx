@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
 
 function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const token = useAuthToken()
   const [error, setError] = useState(null)
@@ -15,8 +17,8 @@ function LoginPage() {
       password: '',
     },
     validate: {
-      username: (value) => (value.trim() ? null : 'Введите имя пользователя'),
-      password: (value) => (value ? null : 'Введите пароль'),
+      username: (value) => (value.trim() ? null : t('auth.usernameRequired')),
+      password: (value) => (value ? null : t('auth.passwordRequired')),
     },
   })
 
@@ -33,19 +35,19 @@ function LoginPage() {
 
       if (!response.ok) {
         setError(response.status === 401
-          ? 'Неверные имя пользователя или пароль'
-          : 'Не удалось выполнить вход. Попробуйте позже')
+          ? t('auth.login.invalidCredentials')
+          : t('auth.login.error'))
         return
       }
 
       const data = await response.json()
-      if (!data.token) throw new Error('В ответе сервера отсутствует токен')
+      if (!data.token) throw new Error(t('auth.missingToken'))
 
       saveAuthUsername(data.username)
       saveAuthToken(data.token)
       navigate('/', { replace: true })
     } catch {
-      setError('Не удалось выполнить вход. Попробуйте позже')
+      setError(t('auth.login.error'))
     } finally {
       setSubmitting(false)
     }
@@ -56,26 +58,26 @@ function LoginPage() {
   return (
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl">
-        <Title order={1} size="h2">Вход</Title>
+        <Title order={1} size="h2">{t('auth.login.title')}</Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack mt="lg">
             <TextInput
-              label="Имя пользователя"
+              label={t('auth.username')}
               name="username"
               autoComplete="username"
               required
               {...form.getInputProps('username')}
             />
             <PasswordInput
-              label="Пароль"
+              label={t('auth.password')}
               name="password"
               autoComplete="current-password"
               required
               {...form.getInputProps('password')}
             />
             {error && <Alert color="red" role="alert">{error}</Alert>}
-            <Button type="submit" loading={submitting}>Войти</Button>
-            <Text ta="center">Нет аккаунта? <Text component={Link} to="/signup">Зарегистрироваться</Text></Text>
+            <Button type="submit" loading={submitting}>{t('auth.login.submit')}</Button>
+            <Text ta="center">{t('auth.login.noAccount')} <Text component={Link} to="/signup">{t('auth.login.signupLink')}</Text></Text>
           </Stack>
         </form>
       </Paper>

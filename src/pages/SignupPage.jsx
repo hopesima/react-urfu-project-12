@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { saveAuthToken, saveAuthUsername, useAuthToken } from '../auth.js'
 
-const usernameLength = hasLength({ min: 3, max: 20 }, 'Имя пользователя должно содержать от 3 до 20 символов')
-const passwordLength = hasLength({ min: 6 }, 'Пароль должен содержать не менее 6 символов')
-
 function SignupPage() {
+  const { t } = useTranslation()
+  const usernameLength = hasLength({ min: 3, max: 20 }, t('auth.signup.usernameLength'))
+  const passwordLength = hasLength({ min: 6 }, t('auth.signup.passwordLength'))
   const navigate = useNavigate()
   const token = useAuthToken()
   const [error, setError] = useState(null)
@@ -19,11 +20,11 @@ function SignupPage() {
       confirmPassword: '',
     },
     validate: {
-      username: (value) => (value.trim() ? usernameLength(value.trim()) : 'Введите имя пользователя'),
-      password: (value) => (value ? passwordLength(value) : 'Введите пароль'),
+      username: (value) => (value.trim() ? usernameLength(value.trim()) : t('auth.usernameRequired')),
+      password: (value) => (value ? passwordLength(value) : t('auth.passwordRequired')),
       confirmPassword: (value, values) => {
-        if (!value) return 'Подтвердите пароль'
-        return value === values.password ? null : 'Пароли не совпадают'
+        if (!value) return t('auth.signup.confirmRequired')
+        return value === values.password ? null : t('auth.signup.passwordsMismatch')
       },
     },
   })
@@ -40,19 +41,19 @@ function SignupPage() {
       })
 
       if (response.status === 409) {
-        form.setFieldError('username', 'Пользователь с таким именем уже существует')
+        form.setFieldError('username', t('auth.signup.usernameTaken'))
         return
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const data = await response.json()
-      if (!data.token) throw new Error('В ответе сервера отсутствует токен')
+      if (!data.token) throw new Error(t('auth.missingToken'))
 
       saveAuthUsername(data.username)
       saveAuthToken(data.token)
       navigate('/', { replace: true })
     } catch {
-      setError('Не удалось зарегистрироваться. Попробуйте позже')
+      setError(t('auth.signup.error'))
     } finally {
       setSubmitting(false)
     }
@@ -63,33 +64,33 @@ function SignupPage() {
   return (
     <Container component="main" size="xs" py="xl">
       <Paper withBorder p="xl">
-        <Title order={1} size="h2">Регистрация</Title>
+        <Title order={1} size="h2">{t('auth.signup.title')}</Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack mt="lg">
             <TextInput
-              label="Имя пользователя"
+              label={t('auth.username')}
               name="username"
               autoComplete="username"
               required
               {...form.getInputProps('username')}
             />
             <PasswordInput
-              label="Пароль"
+              label={t('auth.password')}
               name="password"
               autoComplete="new-password"
               required
               {...form.getInputProps('password')}
             />
             <PasswordInput
-              label="Подтверждение пароля"
+              label={t('auth.signup.confirmPassword')}
               name="confirmPassword"
               autoComplete="new-password"
               required
               {...form.getInputProps('confirmPassword')}
             />
             {error && <Alert color="red" role="alert">{error}</Alert>}
-            <Button type="submit" loading={submitting}>Зарегистрироваться</Button>
-            <Text ta="center">Уже есть аккаунт? <Text component={Link} to="/login">Войти</Text></Text>
+            <Button type="submit" loading={submitting}>{t('auth.signup.submit')}</Button>
+            <Text ta="center">{t('auth.signup.hasAccount')} <Text component={Link} to="/login">{t('auth.signup.loginLink')}</Text></Text>
           </Stack>
         </form>
       </Paper>

@@ -19,7 +19,7 @@ export const saveAuthToken = (token) => {
   notify()
 }
 
-export const getAuthUsername = () => localStorage.getItem('username') || 'Вы'
+export const getAuthUsername = () => localStorage.getItem('username')
 
 export const saveAuthUsername = (username) => {
   localStorage.setItem('username', username)

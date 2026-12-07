@@ -1,13 +1,15 @@
 import { Button, Container, Text, Title } from '@mantine/core'
 import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
 
 function NotFoundPage() {
+  const { t } = useTranslation()
   return (
     <Container component="main" size="sm" py="xl">
-      <Title order={1}>404</Title>
-      <Text mt="md">Страница не найдена</Text>
+      <Title order={1}>{t('notFound.title')}</Title>
+      <Text mt="md">{t('notFound.message')}</Text>
       <Button component={Link} to="/" mt="lg">
-        На главную
+        {t('notFound.home')}
       </Button>
     </Container>
   )

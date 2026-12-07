@@ -1,13 +1,14 @@
 import { Alert, Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { request } from '../api.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
 import { useChatUiStore } from '../chatUiStore.js'
 
-const validateLength = hasLength({ min: 3, max: 20 }, 'Название должно содержать от 3 до 20 символов')
-
 export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
+  const { t } = useTranslation()
+  const validateLength = hasLength({ min: 3, max: 20 }, t('channels.nameLength'))
   const queryClient = useQueryClient()
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const form = useForm({
@@ -18,7 +19,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
         const lengthError = validateLength(name)
         if (lengthError) return lengthError
         return channels.some((item) => item.id !== channel?.id && item.name.toLowerCase() === name.toLowerCase())
-          ? 'Канал с таким названием уже существует'
+          ? t('channels.nameTaken')
           : null
       },
     },
@@ -36,7 +37,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
     },
     onSuccess: (result) => {
       if (result.duplicate) {
-        form.setFieldError('name', 'Канал с таким названием уже существует')
+        form.setFieldError('name', t('channels.nameTaken'))
         return
       }
       queryClient.setQueryData(['channels', token], (current) => upsertChannel(current, result))
@@ -52,7 +53,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
     <Modal
       opened
       onClose={close}
-      title={mode === 'add' ? 'Добавить канал' : 'Переименовать канал'}
+      title={t(mode === 'add' ? 'channels.addTitle' : 'channels.renameTitle')}
       centered
       closeOnEscape={!mutation.isPending}
       closeOnClickOutside={!mutation.isPending}
@@ -60,18 +61,18 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
     >
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <TextInput
-          label="Название канала"
-          placeholder="От 3 до 20 символов"
+          label={t('channels.name')}
+          placeholder={t('channels.namePlaceholder')}
           autoFocus
           required
           maxLength={20}
           {...form.getInputProps('name')}
         />
-        {mutation.isError && <Alert color="red" mt="sm" role="alert">Не удалось сохранить канал. Попробуйте ещё раз.</Alert>}
+        {mutation.isError && <Alert color="red" mt="sm" role="alert">{t('channels.saveError')}</Alert>}
         <Group justify="flex-end" mt="lg">
-          <Button variant="default" onClick={close} disabled={mutation.isPending}>Отмена</Button>
+          <Button variant="default" onClick={close} disabled={mutation.isPending}>{t('common.cancel')}</Button>
           <Button type="submit" loading={mutation.isPending}>
-            {mode === 'add' ? 'Добавить' : 'Сохранить'}
+            {t(mode === 'add' ? 'channels.add' : 'common.save')}
           </Button>
         </Group>
       </form>
@@ -80,6 +81,7 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
 }
 
 export function DeleteChannelModal({ channel, channels, token, onClose }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const mutation = useMutation({
@@ -99,18 +101,18 @@ export function DeleteChannelModal({ channel, channels, token, onClose }) {
     <Modal
       opened
       onClose={close}
-      title="Удалить канал"
+      title={t('channels.deleteTitle')}
       centered
       closeOnEscape={!mutation.isPending}
       closeOnClickOutside={!mutation.isPending}
       closeButtonProps={{ disabled: mutation.isPending }}
     >
       <form onSubmit={(event) => { event.preventDefault(); if (!mutation.isPending) mutation.mutate() }}>
-        <Text>Удалить канал «{channel.name}» и все его сообщения?</Text>
-        {mutation.isError && <Alert color="red" mt="sm" role="alert">Не удалось удалить канал. Попробуйте ещё раз.</Alert>}
+        <Text>{t('channels.deleteConfirmation', { name: channel.name })}</Text>
+        {mutation.isError && <Alert color="red" mt="sm" role="alert">{t('channels.deleteError')}</Alert>}
         <Group justify="flex-end" mt="lg">
-          <Button variant="default" onClick={close} disabled={mutation.isPending}>Отмена</Button>
-          <Button type="submit" color="red" loading={mutation.isPending}>Удалить</Button>
+          <Button variant="default" onClick={close} disabled={mutation.isPending}>{t('common.cancel')}</Button>
+          <Button type="submit" color="red" loading={mutation.isPending}>{t('common.delete')}</Button>
         </Group>
       </form>
     </Modal>

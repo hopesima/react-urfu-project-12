@@ -4,6 +4,7 @@ import {
   TextInput, Title,
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { request } from '../api.js'
 import { getAuthUsername, useAuthToken } from '../auth.js'
 import { getDefaultChannel, removeChannel, removeChannelMessages, upsertChannel } from '../channels.js'
@@ -14,6 +15,7 @@ import { ChannelNameModal, DeleteChannelModal } from './ChannelModals.jsx'
 const emptyChannels = []
 
 function HomePage({ socket }) {
+  const { t } = useTranslation()
   const token = useAuthToken()
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
@@ -99,7 +101,7 @@ function HomePage({ socket }) {
   const sendMessage = useMutation({
     mutationFn: (body) => request('/messages', token, {
       method: 'POST',
-      body: JSON.stringify({ body, channelId: activeChannel.id, username: getAuthUsername() }),
+      body: JSON.stringify({ body, channelId: activeChannel.id, username: getAuthUsername() || t('chat.you') }),
     }),
     onSuccess: (savedMessage) => {
       queryClient.setQueryData(messagesKey, (current) => appendMessage(current, savedMessage))
@@ -115,27 +117,27 @@ function HomePage({ socket }) {
 
   return (
     <Container component="main" size="lg" py="xl">
-      <Title order={1} mb="lg">Чат</Title>
+      <Title order={1} mb="lg">{t('chat.title')}</Title>
       {!connected && (
         <Alert color="yellow" mb="md" role="status">
-          Соединение с чатом прервано. Новые сообщения появятся после восстановления связи.
+          {t('chat.connectionLost')}
         </Alert>
       )}
       {(channelsQuery.isError || messagesQuery.isError) && (
         <Alert color="red" mb="md" role="alert">
-          Не удалось загрузить чат.{' '}
+          {t('chat.loadError')}{' '}
           <Button variant="subtle" size="compact-sm" onClick={() => {
             channelsQuery.refetch()
             messagesQuery.refetch()
-          }}>Повторить</Button>
+          }}>{t('common.retry')}</Button>
         </Alert>
       )}
       <Grid gutter="md">
         <Grid.Col span={{ base: 12, sm: 3 }}>
           <Paper withBorder p="md" h="100%" style={{ minWidth: 0 }}>
             <Group justify="space-between" mb="md" wrap="nowrap">
-              <Title order={2} size="h4">Каналы</Title>
-              <ActionIcon aria-label="Добавить канал" title="Добавить канал" disabled={!channelsQuery.isSuccess} onClick={() => setOpenModal({ type: 'add' })}>
+              <Title order={2} size="h4">{t('chat.channels')}</Title>
+              <ActionIcon aria-label={t('channels.addTitle')} title={t('channels.addTitle')} disabled={!channelsQuery.isSuccess} onClick={() => setOpenModal({ type: 'add' })}>
                 +
               </ActionIcon>
             </Group>
@@ -158,13 +160,13 @@ function HomePage({ socket }) {
                     {channel.removable && (
                       <Menu position="bottom-end" withinPortal>
                         <Menu.Target>
-                          <ActionIcon variant="subtle" aria-label={`Управление каналом ${channel.name}`} title="Управление каналом">
+                          <ActionIcon variant="subtle" aria-label={t('chat.manageChannel', { name: channel.name })} title={t('chat.manageChannelTitle')}>
                             ⋮
                           </ActionIcon>
                         </Menu.Target>
                         <Menu.Dropdown>
-                          <Menu.Item onClick={() => setOpenModal({ type: 'rename', channel })}>Переименовать</Menu.Item>
-                          <Menu.Item color="red" onClick={() => setOpenModal({ type: 'delete', channel })}>Удалить</Menu.Item>
+                          <Menu.Item onClick={() => setOpenModal({ type: 'rename', channel })}>{t('channels.renameTitle')}</Menu.Item>
+                          <Menu.Item color="red" onClick={() => setOpenModal({ type: 'delete', channel })}>{t('common.delete')}</Menu.Item>
                         </Menu.Dropdown>
                       </Menu>
                     )}
@@ -177,30 +179,30 @@ function HomePage({ socket }) {
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 9 }}>
           <Paper withBorder p="md" style={{ minWidth: 0 }}>
-            <Title order={2} size="h4" mb="md">{activeChannel ? `# ${activeChannel.name}` : 'Сообщения'}</Title>
+            <Title order={2} size="h4" mb="md">{activeChannel ? `# ${activeChannel.name}` : t('chat.messages')}</Title>
             <ScrollArea h={440} mb="md">
               {messagesQuery.isPending ? <Loader size="sm" /> : (
                 <Stack gap="sm" pr="md">
                   {messages.map((item) => (
                     <Text key={item.id} style={{ overflowWrap: 'anywhere' }}><strong>{item.username}:</strong> {item.body}</Text>
                   ))}
-                  {activeChannel && messages.length === 0 && !messagesQuery.isError && <Text c="dimmed">Пока нет сообщений</Text>}
+                  {activeChannel && messages.length === 0 && !messagesQuery.isError && <Text c="dimmed">{t('chat.noMessages')}</Text>}
                 </Stack>
               )}
             </ScrollArea>
-            {sendMessage.isError && <Alert color="red" mb="sm" role="alert">Не удалось отправить сообщение</Alert>}
+            {sendMessage.isError && <Alert color="red" mb="sm" role="alert">{t('chat.sendError')}</Alert>}
             <form onSubmit={handleSubmit}>
               <Group align="flex-end">
                 <TextInput
-                  label="Новое сообщение"
-                  placeholder="Введите сообщение"
+                  label={t('chat.newMessage')}
+                  placeholder={t('chat.messagePlaceholder')}
                   value={message}
                   onChange={(event) => setMessage(event.currentTarget.value)}
                   style={{ flex: 1, minWidth: 160 }}
                   disabled={!activeChannel || sendMessage.isPending}
                 />
                 <Button type="submit" loading={sendMessage.isPending} disabled={!activeChannel || !message.trim()}>
-                  Отправить
+                  {t('chat.send')}
                 </Button>
               </Group>
             </form>

@@ -1,10 +1,12 @@
 import { Button, Container, Group, Paper, Text } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { clearAuth, useAuthToken } from './auth.js'
 import { useChatUiStore } from './chatUiStore.js'
 
 function Header() {
+  const { t } = useTranslation()
   const token = useAuthToken()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -21,9 +23,9 @@ function Header() {
       <Container size="lg">
         <Group justify="space-between">
           <Text component={Link} to="/" fw={700} size="lg" style={{ textDecoration: 'none' }}>
-            Hexlet Chat
+            {t('common.brand')}
           </Text>
-          {token && <Button variant="subtle" onClick={handleLogout}>Выйти</Button>}
+          {token && <Button variant="subtle" onClick={handleLogout}>{t('auth.logout')}</Button>}
         </Group>
       </Container>
     </Paper>
