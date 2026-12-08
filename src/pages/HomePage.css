@@ -1,0 +1,4 @@
+.chat-channel-button .mantine-Button-label::before {
+  content: '# ';
+  white-space: pre;
+}

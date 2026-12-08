@@ -13,6 +13,7 @@ import { useChatUiStore, useChatUiStoreApi } from '../chatUiStore.js'
 import { appendMessage } from '../messages.js'
 import { cleanText } from '../profanity.js'
 import { ChannelNameModal, DeleteChannelModal } from './ChannelModals.jsx'
+import './HomePage.css'
 
 const emptyChannels = []
 
@@ -162,6 +163,8 @@ function HomePage({ socket }) {
                 {channels.map((channel) => (
                   <Group key={channel.id} gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
                     <Button
+                      className="chat-channel-button"
+                      aria-label={`# ${cleanText(channel.name)}`}
                       variant={activeChannel?.id === channel.id ? 'filled' : 'subtle'}
                       fullWidth
                       justify="flex-start"
@@ -170,7 +173,7 @@ function HomePage({ socket }) {
                       styles={{ label: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                       onClick={() => setActiveChannelId(channel.id)}
                     >
-                      <span># </span>{cleanText(channel.name)}
+                      {cleanText(channel.name)}
                     </Button>
                     {channel.removable && (
                       <Menu position="bottom-end" withinPortal>
