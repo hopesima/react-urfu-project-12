@@ -67,14 +67,13 @@ function LoginPage() {
               label={t('auth.login.username')}
               name="username"
               autoComplete="username"
-              required
               {...form.getInputProps('username')}
             />
             <PasswordInput
               label={t('auth.password')}
+              aria-label={t('auth.password')}
               name="password"
               autoComplete="current-password"
-              required
               {...form.getInputProps('password')}
             />
             {error && <Alert color="red" role="alert">{error}</Alert>}

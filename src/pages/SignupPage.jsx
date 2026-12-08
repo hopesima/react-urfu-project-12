@@ -73,22 +73,21 @@ function SignupPage() {
               label={t('auth.username')}
               name="username"
               autoComplete="username"
-              required
               {...form.getInputProps('username')}
             />
             <PasswordInput
               label={t('auth.password')}
+              aria-label={t('auth.password')}
               placeholder={t('auth.signup.passwordPlaceholder')}
               name="password"
               autoComplete="new-password"
-              required
               {...form.getInputProps('password')}
             />
             <PasswordInput
               label={t('auth.signup.confirmPassword')}
+              aria-label={t('auth.signup.confirmPassword')}
               name="confirmPassword"
               autoComplete="new-password"
-              required
               {...form.getInputProps('confirmPassword')}
             />
             {error && <Alert color="red" role="alert">{error}</Alert>}

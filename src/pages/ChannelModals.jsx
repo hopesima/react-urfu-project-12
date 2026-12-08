@@ -71,15 +71,13 @@ export function ChannelNameModal({ mode, channel, channels, token, onClose }) {
           label={t('channels.name')}
           placeholder={t('channels.namePlaceholder')}
           autoFocus
-          required
-          maxLength={20}
           {...form.getInputProps('name')}
         />
         {mutation.isError && <Alert color="red" mt="sm" role="alert">{t('channels.saveError')}</Alert>}
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={close} disabled={mutation.isPending}>{t('common.cancel')}</Button>
           <Button type="submit" loading={mutation.isPending}>
-            {t(mode === 'add' ? 'channels.add' : 'common.save')}
+            {t(mode === 'add' ? 'channels.add' : 'channels.renameTitle')}
           </Button>
         </Group>
       </form>

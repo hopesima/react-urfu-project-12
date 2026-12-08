@@ -1,4 +1,5 @@
 import { initMonitoring, reportError } from './monitoring.js'
+import '@mantine/core/styles.css'
 import { MantineProvider } from '@mantine/core'
 import { BrowserRouter } from 'react-router'
 import { io } from 'socket.io-client'

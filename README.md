@@ -21,7 +21,7 @@
 ```bash
 git clone https://github.com/hopesima/react-urfu-project-12.git
 cd react-urfu-project-12
-npm ci
+make install
 ```
 
 ## Использование
