@@ -170,7 +170,7 @@ function HomePage({ socket }) {
                       styles={{ label: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                       onClick={() => setActiveChannelId(channel.id)}
                     >
-                      # {cleanText(channel.name)}
+                      <span># </span>{cleanText(channel.name)}
                     </Button>
                     {channel.removable && (
                       <Menu position="bottom-end" withinPortal>

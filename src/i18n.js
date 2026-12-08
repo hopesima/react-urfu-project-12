@@ -42,7 +42,7 @@ const options = {
             usernameLength: 'От 3 до 20 символов',
             passwordLength: 'Не менее 6 символов',
             passwordPlaceholder: 'Не менее 6 символов',
-            usernameTaken: 'Пользователь с таким именем уже существует',
+            usernameTaken: 'Такой пользователь уже существует',
             error: 'Не удалось зарегистрироваться. Попробуйте позже',
             hasAccount: 'Уже есть аккаунт?',
             loginLink: 'Войти',
